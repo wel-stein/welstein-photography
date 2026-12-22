@@ -1,41 +1,53 @@
-import Navbar from '../components/Navbar'
+import { useState } from 'react'
 import Footer from '../components/Footer'
-import GalleryCard from '../components/GalleryCard'
-import { galleryItems } from '../data/galleryItems'
+import Navbar from '../components/Navbar'
+import StoryCard from '../components/StoryCard'
+import { stories } from '../data/stories'
+
+const filters = [
+  { label: 'All', test: () => true },
+  { label: 'Weddings', test: (s) => !s.portrait },
+  { label: 'Portraits', test: (s) => s.portrait },
+]
+
+// Five placements that repeat down the page
+const slots = [
+  { className: 'md:col-span-7 md:-ml-edge', captionClass: 'px-edge', frame: 'aspect-[4/5] md:aspect-[3/2]', sizes: '(min-width: 768px) 60vw, 100vw' },
+  { className: 'ml-[18vw] md:ml-0 md:col-span-4 md:col-start-9 md:mt-40', captionClass: '', frame: 'aspect-[3/4]', sizes: '(min-width: 768px) 32vw, 82vw' },
+  { className: 'md:col-span-4 md:col-start-2 md:-mt-16', frame: 'aspect-[4/5]', sizes: '(min-width: 768px) 32vw, 100vw' },
+  { className: 'md:col-span-7 md:col-start-6 md:-mr-edge md:ml-8 md:mt-24', frame: 'aspect-[4/5] md:aspect-[3/2]', sizes: '(min-width: 768px) 60vw, 100vw' },
+  { className: 'md:col-span-12 md:-mx-edge', captionClass: 'px-edge', frame: 'aspect-[4/5] md:aspect-[2/1]', sizes: '100vw' },
+]
 
 export default function GalleryPage() {
-  return (
-    <div className="bg-surface text-on-surface min-h-screen">
-      <Navbar />
-      <main className="pt-32 pb-stack-lg max-w-container-max mx-auto px-margin-x">
-        <div className="mb-stack-md text-center">
-          <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-4">
-            The Gallery
-          </h1>
-          <p className="font-body-lg text-body-lg text-on-surface/40 max-w-2xl mx-auto">
-            Capturing the silent, cinematic moments of your most cherished day. A collection of timeless memories framed in light and shadow.
-          </p>
-        </div>
+  const [active, setActive] = useState(0)
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-          {galleryItems.map((item) => (
-            <GalleryCard key={item.slug} item={item} />
+  return (
+    <>
+      <Navbar />
+      <main className="pb-24 pt-28 md:pb-40 md:pt-44">
+        <h1 className="sr-only">Gallery</h1>
+        <div className="mb-10 flex flex-wrap gap-x-5 px-edge md:mb-20 md:gap-x-12">
+          {filters.map((filter, i) => (
+            <button
+              key={filter.label}
+              type="button"
+              aria-pressed={i === active}
+              onClick={() => setActive(i)}
+              className={`text-[clamp(2.1rem,7.5vw,7rem)] font-light leading-none tracking-[-0.03em] transition-colors duration-300 ${i === active ? 'italic' : 'text-paper/50 hover:text-paper'}`}
+            >
+              {filter.label}
+            </button>
           ))}
         </div>
 
-        <div className="mt-stack-lg text-center">
-          <h2 className="font-headline-md text-headline-md text-on-surface mb-8 italic">
-            Interested in capturing your story?
-          </h2>
-          <a
-            href="/contact"
-            className="inline-block px-12 py-4 border border-on-surface text-on-surface font-label-sm text-label-sm uppercase hover:bg-on-surface hover:text-surface transition-all duration-500 ease-in-out"
-          >
-            Inquire About Your Date
-          </a>
+        <div className="grid gap-y-14 md:grid-cols-12 md:gap-y-28 md:px-edge">
+          {stories.filter(filters[active].test).map((story, i) => (
+            <StoryCard key={story.slug} story={story} {...slots[i % slots.length]} />
+          ))}
         </div>
       </main>
       <Footer />
-    </div>
+    </>
   )
 }

@@ -3,7 +3,9 @@ import Footer from '../components/Footer'
 import Names from '../components/Names'
 import Navbar from '../components/Navbar'
 import Photo from '../components/Photo'
+import Scrim from '../components/Scrim'
 import { getPhotos, stories } from '../data/stories'
+import usePageTitle from '../usePageTitle'
 
 const rowLengths = [1, 2, 1, 3]
 
@@ -25,13 +27,14 @@ export default function WeddingStoryPage() {
   const { id } = useParams()
   const index = stories.findIndex((s) => s.slug === id)
   const story = stories[index]
+  usePageTitle(story ? story.title : 'Story not found')
 
   if (!story) {
     return (
       <>
         <Navbar />
-        <main className="flex min-h-[80svh] flex-col justify-end px-edge pb-16">
-          <h1 className="text-title">Story not found</h1>
+        <main id="main" tabIndex={-1} className="flex min-h-[80svh] flex-col justify-end px-edge pb-16">
+          <h1 tabIndex={-1} className="text-title">Story not found</h1>
           <p className="mt-6">
             <Link to="/gallery" className="link">Back to the gallery</Link>
           </p>
@@ -41,34 +44,39 @@ export default function WeddingStoryPage() {
     )
   }
 
-  const { folder, title, cover, focus } = story
+  const { folder, title, cover, focus, wide } = story
   const photos = getPhotos(folder)
     .map((photo, i) => ({ ...photo, number: i + 1 }))
-    .filter((photo) => photo.number !== cover)
+  // The opening photo is not repeated below. With a wide cover, phones and desktops open on different photos.
+  const rows = toRows(photos.filter((photo) => photo.number !== (wide || cover)))
   const next = stories[(index + 1) % stories.length]
 
   return (
     <>
       <Navbar />
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="relative h-[100svh] min-h-[560px] overflow-hidden">
           <Photo
             key={folder}
             folder={folder}
             number={cover}
+            wide={wide}
             alt=""
             focus={focus}
             priority
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-night via-night/10 to-night/60" />
-          <h1 className="absolute inset-x-0 bottom-0 max-w-[12ch] px-edge pb-10 text-giant">
+          <Scrim />
+          <h1 tabIndex={-1} className="absolute inset-x-0 bottom-0 max-w-[12ch] px-edge pb-12 text-giant md:pb-16">
             <Names>{title}</Names>
           </h1>
         </section>
 
         <div className="flex flex-col gap-2 pt-2 md:gap-4 md:pt-4">
-          {toRows(photos).map((row, r) => (
+          {wide && (
+            <Photo folder={folder} number={wide} alt={`${title}, photo ${wide}`} className="h-auto w-full md:hidden" />
+          )}
+          {rows.map((row, r) => (
             <div
               key={row[0].number}
               className={`flex flex-col gap-2 md:flex-row md:gap-4 ${
@@ -76,7 +84,7 @@ export default function WeddingStoryPage() {
               }`}
             >
               {row.map((photo) => (
-                <div key={photo.number} className="settle overflow-hidden md:basis-0" style={{ flexGrow: photo.width / photo.height }}>
+                <div key={photo.number} className={`settle overflow-hidden md:basis-0 ${photo.number === cover ? 'hidden md:block' : ''}`} style={{ flexGrow: photo.width / photo.height }}>
                   <Photo
                     folder={folder}
                     number={photo.number}
@@ -95,7 +103,7 @@ export default function WeddingStoryPage() {
             Next, <Names>{next.title}</Names>
           </span>
           <span className="settle block aspect-[4/5] overflow-hidden md:aspect-video">
-            <Photo folder={next.folder} number={next.cover} alt="" focus={next.focus} className="h-full w-full object-cover" />
+            <Photo folder={next.folder} number={next.cover} wide={next.wide} alt="" focus={next.focus} className="h-full w-full object-cover" />
           </span>
         </Link>
       </main>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 const links = [
@@ -9,10 +9,18 @@ const links = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const button = useRef(null)
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      button.current.focus()
+    }
+    // Keeps keyboard and screen-reader focus out of the page behind the menu
+    const behind = document.querySelectorAll('main, footer')
+    behind.forEach((el) => (el.inert = true))
     // Leaving phone width hides the menu, so it must also release the page
     const desktop = window.matchMedia('(min-width: 768px)')
     const onResize = () => setOpen(false)
@@ -21,6 +29,7 @@ export default function Navbar() {
     desktop.addEventListener('change', onResize)
     return () => {
       document.body.style.overflow = ''
+      behind.forEach((el) => (el.inert = false))
       window.removeEventListener('keydown', onKey)
       desktop.removeEventListener('change', onResize)
     }
@@ -28,8 +37,11 @@ export default function Navbar() {
 
   return (
     <header className="absolute inset-x-0 top-0 z-50">
-      <div className="relative z-10 flex items-center justify-between px-edge py-5 md:py-8">
-        <Link to="/" onClick={() => setOpen(false)} className="text-[24px] leading-none tracking-[-0.01em]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-20 focus:bg-paper focus:px-4 focus:py-2 focus:text-night">
+        Skip to content
+      </a>
+      <div className="relative z-10 flex items-center justify-between px-edge py-3 md:py-6">
+        <Link to="/" onClick={() => setOpen(false)} className="py-2 text-[1.5rem] leading-none tracking-[-0.01em]">
           Welstein <i>Photography</i>
         </Link>
 
@@ -46,6 +58,7 @@ export default function Navbar() {
         </nav>
 
         <button
+          ref={button}
           type="button"
           aria-expanded={open}
           aria-controls="menu"

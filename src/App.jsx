@@ -1,23 +1,29 @@
-import { useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import GalleryPage from './pages/GalleryPage'
 import ContactPage from './pages/ContactPage'
 import ServicesPage from './pages/ServicesPage'
 import WeddingStoryPage from './pages/WeddingStoryPage'
 
-function ScrollToTop() {
+// A new page starts at the top with focus on its heading. Back and forward keep the browser's own scroll position.
+function PageChange() {
   const { pathname } = useLocation()
+  const type = useNavigationType()
+  const lastPath = useRef(pathname)
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    if (lastPath.current === pathname) return
+    lastPath.current = pathname
+    if (type !== 'POP') window.scrollTo(0, 0)
+    document.querySelector('h1')?.focus({ preventScroll: true })
+  }, [pathname, type])
   return null
 }
 
 export default function App() {
   return (
     <>
-      <ScrollToTop />
+      <PageChange />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/gallery" element={<GalleryPage />} />

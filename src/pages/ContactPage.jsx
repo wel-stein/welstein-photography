@@ -1,13 +1,15 @@
 import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
 import Photo from '../components/Photo'
+import Scrim from '../components/Scrim'
 import { WHATSAPP_NUMBER } from '../data/contact'
 import { packages } from '../data/packages'
+import usePageTitle from '../usePageTitle'
 
 const textFields = [
   { name: 'name',    label: 'Your name', required: true, autoComplete: 'name' },
   { name: 'partner', label: 'Partner’s name' },
-  { name: 'date',    label: 'Wedding date', placeholder: 'Weekend or public holiday' },
+  { name: 'date',    label: 'Wedding date', hint: 'Weekends and public holidays only' },
   { name: 'venue',   label: 'Venue' },
   { name: 'email',   label: 'Email', type: 'email', autoComplete: 'email', wide: true },
 ]
@@ -51,10 +53,12 @@ function handleSubmit(e) {
 }
 
 export default function ContactPage() {
+  usePageTitle('Contact')
+
   return (
     <>
       <Navbar />
-      <main className="md:grid md:grid-cols-12">
+      <main id="main" tabIndex={-1} className="md:grid md:grid-cols-12">
         <div className="relative h-[64svh] overflow-hidden md:sticky md:top-0 md:col-span-5 md:h-screen">
           <Photo
             folder="charles-fiona-wedding"
@@ -64,22 +68,33 @@ export default function ContactPage() {
             sizes="(min-width: 768px) 42vw, 100vw"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-night/70 via-transparent to-night md:to-night/40" />
+          <Scrim />
         </div>
 
         <section className="relative -mt-[2.2rem] px-edge pb-20 md:col-span-7 md:mt-0 md:pb-32 md:pl-20 md:pt-44">
-          <h1 className="text-giant md:-ml-40">
+          <h1 tabIndex={-1} className="text-giant md:-ml-40">
             Tell us <br />
             <i>everything</i>
           </h1>
 
           <form className="mt-14 grid max-w-3xl gap-x-12 gap-y-9 md:mt-20 lg:grid-cols-2" onSubmit={handleSubmit}>
-            {textFields.map(({ label, wide, ...input }) => (
+            {textFields.map(({ label, wide, hint, ...input }) => (
               <div key={input.name} className={wide ? 'lg:col-span-2' : ''}>
                 <label htmlFor={input.name} className="text-muted">
                   {label}
                 </label>
-                <input id={input.name} type="text" className="field" {...input} />
+                <input
+                  id={input.name}
+                  type="text"
+                  className="field"
+                  aria-describedby={hint && `${input.name}-hint`}
+                  {...input}
+                />
+                {hint && (
+                  <p id={`${input.name}-hint`} className="mt-2 text-[1.0625rem] leading-snug text-muted">
+                    {hint}
+                  </p>
+                )}
               </div>
             ))}
 
@@ -105,7 +120,7 @@ export default function ContactPage() {
               <textarea id="message" name="message" rows={3} className="field resize-none" />
             </div>
 
-            <button type="submit" className="w-full bg-joy px-10 py-5 text-[22px] leading-none transition-colors duration-300 hover:bg-paper hover:text-night md:w-fit">
+            <button type="submit" className="press w-full whitespace-nowrap bg-joy px-10 py-5 text-[1.375rem] leading-none hover:bg-paper hover:text-night md:w-fit">
               Send on WhatsApp
             </button>
           </form>

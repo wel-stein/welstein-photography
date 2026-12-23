@@ -1,20 +1,30 @@
 import { getPhoto } from '../data/stories'
 
-// sizes: how wide the photo is shown, so phones download the small copy
-export default function Photo({ folder, number, alt, sizes = '100vw', priority = false, focus, className = '' }) {
-  const { small, large, width, height } = getPhoto(folder, number)
-  return (
+// sizes: how wide the photo is shown, so phones download a smaller copy.
+// wide: number of a landscape photo to show instead from tablet width up.
+export default function Photo({ folder, number, wide, alt, sizes = '100vw', priority = false, focus, className = '' }) {
+  const { src, srcSet, width, height } = getPhoto(folder, number)
+  const img = (
     <img
-      src={large}
-      srcSet={`${small} 800w, ${large} 1600w`}
+      src={src}
+      srcSet={srcSet}
       sizes={sizes}
       width={width}
       height={height}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
+      // Lowercase: React 18 does not know the camelCase name
+      fetchpriority={priority ? 'high' : undefined}
       decoding="async"
-      style={focus && { objectPosition: focus }}
-      className={className}
+      style={focus && { '--focus': focus }}
+      className={`${focus ? 'object-[var(--focus)]' : ''} ${wide ? 'md:object-center' : ''} ${className}`}
     />
+  )
+  if (!wide) return img
+  return (
+    <picture className="contents">
+      <source media="(min-width: 768px)" srcSet={getPhoto(folder, wide).srcSet} sizes={sizes} />
+      {img}
+    </picture>
   )
 }

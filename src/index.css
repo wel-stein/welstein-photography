@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-night font-sans text-[19px] leading-relaxed text-paper;
+    @apply bg-night font-sans text-[1.1875rem] leading-relaxed text-paper;
     -webkit-font-smoothing: antialiased;
     font-variant-numeric: lining-nums;
   }
@@ -17,6 +17,11 @@
     outline: 2px solid currentColor;
     outline-offset: 4px;
   }
+
+  /* Focused by script after a page change, not a control */
+  h1:focus {
+    outline: none;
+  }
 }
 
 @layer components {
@@ -25,7 +30,11 @@
   }
 
   .field {
-    @apply w-full rounded-none border-0 border-b border-paper/30 bg-transparent py-3 text-[20px] text-paper transition-colors placeholder:text-paper/50 focus:border-paper focus:outline-none;
+    @apply w-full rounded-none border-0 border-b border-muted bg-transparent py-3 text-[1.25rem] text-paper transition-colors placeholder:text-paper/50 focus:border-paper focus:shadow-[0_1px_0_0_theme(colors.paper)] focus:outline-none;
+  }
+
+  .press {
+    @apply transition-[transform,background-color,color] duration-150 ease-out enabled:active:scale-[0.96];
   }
 
   .strip {

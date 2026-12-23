@@ -1,6 +1,6 @@
 """Create web-sized copies of the gallery photos and record their sizes.
 
-public/gallery/<folder>/<nn>.jpg -> public/web/<folder>/<nn>-{800,1600}.webp
+public/gallery/<folder>/<nn>.jpg -> public/web/<folder>/<nn>-{800,1200,1600}.webp
 Also writes src/data/photoSizes.json ({folder: [[width, height], ...]}).
 
 Run after adding photos:  python3 scripts/make-web-images.py   (needs Pillow)
@@ -14,7 +14,7 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "public" / "gallery"
 OUT = ROOT / "public" / "web"
-WIDTHS = (1600, 800)
+WIDTHS = (1600, 1200, 800)
 
 
 def convert(path):
@@ -31,10 +31,11 @@ def convert(path):
         img = img.convert("RGB")
         targets[0].parent.mkdir(parents=True, exist_ok=True)
         for width, target in zip(WIDTHS, targets):
+            copy = img
             if img.width > width:
-                img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
-            img.save(target, "WEBP", quality=78, method=4, icc_profile=icc)
-        size = img.size
+                copy = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
+            copy.save(target, "WEBP", quality=78, method=4, icc_profile=icc)
+        size = copy.size
     return folder, name, [800, round(800 * size[1] / size[0])]
 
 

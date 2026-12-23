@@ -3,6 +3,7 @@ import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
 import StoryCard from '../components/StoryCard'
 import { stories } from '../data/stories'
+import usePageTitle from '../usePageTitle'
 
 const filters = [
   { label: 'All', test: () => true },
@@ -21,12 +22,13 @@ const slots = [
 
 export default function GalleryPage() {
   const [active, setActive] = useState(0)
+  usePageTitle('Gallery')
 
   return (
     <>
       <Navbar />
-      <main className="pb-24 pt-28 md:pb-40 md:pt-44">
-        <h1 className="sr-only">Gallery</h1>
+      <main id="main" tabIndex={-1} className="pb-24 pt-28 md:pb-40 md:pt-44">
+        <h1 tabIndex={-1} className="sr-only">Gallery</h1>
         <div className="mb-10 flex flex-wrap gap-x-5 px-edge md:mb-20 md:gap-x-12">
           {filters.map((filter, i) => (
             <button

@@ -1,7 +1,9 @@
 import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
 import Photo from '../components/Photo'
+import Scrim from '../components/Scrim'
 import { packages } from '../data/packages'
+import usePageTitle from '../usePageTitle'
 
 const faqs = [
   { question: 'Which days do you shoot?', answer: 'Weekends and public holidays only.' },
@@ -17,26 +19,31 @@ const covers = [
 ]
 
 export default function ServicesPage() {
+  usePageTitle('Packages')
+
   return (
     <>
       <Navbar />
-      <main>
-        <h1 className="sr-only">Packages</h1>
+      <main id="main" tabIndex={-1}>
+        <h1 tabIndex={-1} className="sr-only">Packages</h1>
         <div className="md:grid md:grid-cols-12">
-          {packages.map((p, i) => (
-            <section key={p.name} className={i === 0 ? 'md:col-span-7' : 'md:col-span-5 md:pt-64'}>
-              <div className={`settle relative overflow-hidden ${i === 0 ? 'h-[78svh] md:h-[92svh]' : 'mt-16 h-[62svh] md:mt-0 md:h-[70svh]'}`}>
-                <Photo {...covers[i]} priority={i === 0} sizes="(min-width: 768px) 60vw, 100vw" className="h-full w-full object-cover" />
-                <div className={`absolute inset-0 bg-gradient-to-t from-night via-transparent via-40% ${i === 0 ? 'to-night/70' : 'to-transparent'}`} />
-              </div>
-              <div className="relative -mt-[0.5em] px-edge text-giant md:text-[clamp(4rem,9.5vw,9rem)]">{p.price}</div>
-              <h2 className="mt-5 px-edge text-name italic">{p.name}</h2>
-              <p className="mt-2 px-edge">
-                {p.hours}, {p.photos}
-                {p.extra && <span className="block">{p.extra}</span>}
-              </p>
-            </section>
-          ))}
+          {packages.map((p, i) => {
+            const gutter = i === 0 ? 'px-edge md:pr-6' : 'px-edge md:pl-10'
+            return (
+              <section key={p.name} className={i === 0 ? 'md:col-span-7' : 'md:col-span-5 md:pt-64'}>
+                <div className={`settle relative overflow-hidden ${i === 0 ? 'h-[78svh] md:h-[92svh]' : 'mt-16 h-[62svh] md:mt-0 md:h-[70svh]'}`}>
+                  <Photo {...covers[i]} priority={i === 0} sizes="(min-width: 768px) 60vw, 100vw" className="h-full w-full object-cover" />
+                  <Scrim menu={i === 0} low />
+                </div>
+                <div className={`relative -mt-[0.5em] ${gutter} text-giant md:text-[clamp(4rem,9.5vw,9rem)]`}>{p.price}</div>
+                <h2 className={`mt-5 ${gutter} text-name italic`}>{p.name}</h2>
+                <p className={`mt-2 ${gutter}`}>
+                  {p.hours}, {p.photos}
+                  {p.extra && <span className="block">{p.extra}</span>}
+                </p>
+              </section>
+            )
+          })}
         </div>
         <p className="px-edge pt-14 text-name md:pt-24">Every photo colour-adjusted, delivered in soft copy.</p>
 

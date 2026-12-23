@@ -15,9 +15,9 @@ export default function StoryCard({ story, frame = 'aspect-[4/5]', sizes, classN
           className="h-full w-full object-cover"
         />
       </div>
-      <h3 className={`mt-4 text-name transition-colors duration-300 group-hover:text-joy-bright ${captionClass}`}>
+      <h2 className={`mt-4 text-name transition-colors duration-300 group-hover:text-joy-bright ${captionClass}`}>
         <Names>{story.title}</Names>
-      </h3>
+      </h2>
     </Link>
   )
 }

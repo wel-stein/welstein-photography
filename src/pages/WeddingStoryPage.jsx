@@ -1,172 +1,105 @@
 import { Link, useParams } from 'react-router-dom'
-import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import Names from '../components/Names'
+import Navbar from '../components/Navbar'
+import Photo from '../components/Photo'
+import { getPhotos, stories } from '../data/stories'
 
-const projects = [
-  { slug: 'charles-fiona-wedding',      title: 'Charles & Fiona',           folder: 'charles-fiona-wedding',      count: 10 },
-  { slug: 'vincent-ploy-wedding',       title: 'Vincent & Ploy',            folder: 'vincent-ploy-wedding',       count: 9  },
-  { slug: 'orcas-christina-wedding',    title: 'Orcas & Christina',          folder: 'orcas-christina-wedding',    count: 7  },
-  { slug: 'cp-ct-wedding',              title: 'CP & CT',                    folder: 'cp-ct-wedding',              count: 8  },
-  { slug: 'song-fong-hui-hoon-wedding', title: 'Song Fong & Hui Hoon',       folder: 'song-fong-hui-hoon-wedding', count: 13 },
-  { slug: 'anyau-zen-wedding',          title: 'An Yau & Zen',               folder: 'anyau-zen-wedding',          count: 14 },
-  { slug: 'zack-yih-wedding',           title: 'Zack & Yih',                 folder: 'zack-yih-wedding',           count: 13 },
-  { slug: 'vince-carmen-wedding',       title: 'Vince & Carmen',             folder: 'vince-carmen-wedding',       count: 14 },
-  { slug: 'cy-ying-shing-wedding',      title: 'Chie Yee & Ying Shing',      folder: 'cy-ying-shing-wedding',      count: 10 },
-  { slug: 'ken-cherry',                 title: 'Ken & Cherry',               folder: 'ken-cherry',                 count: 10 },
-  { slug: 'chan-hwen-wedding',           title: 'Chan & Hwen',                folder: 'chan-hwen-wedding',           count: 5  },
-  { slug: 'keng-long-alice-wedding',    title: 'Keng Long & Alice',          folder: 'keng-long-alice-wedding',    count: 5  },
-  { slug: 'wedding',                    title: 'Yin Xuan & Yong Shen',       folder: 'yin-xuan-yong-shen-wedding', count: 5  },
-  { slug: 'kelvin-shi-yun-wedding',     title: 'Kelvin & Shi Yun',           folder: 'kelvin-shi-yun-wedding',     count: 5  },
-  { slug: 'ping-fiona-wedding',         title: 'Ping & Fiona',               folder: 'ping-fiona-wedding',         count: 6  },
-  { slug: 'proposal-by-terry',          title: 'Proposal by Terry',          folder: 'proposal-by-terry',          count: 7,  category: 'PORTRAIT' },
-  { slug: 'tan-stacy-rom',              title: 'Tan & Stacy R.O.M',          folder: 'tan-stacy-rom',              count: 4,  category: 'PORTRAIT' },
-  { slug: 'boon-chien-xie-pre-wedding', title: 'Boon Chien & Xie Pre-Wedding', folder: 'boon-chien-xie-pre-wedding', count: 7, category: 'PORTRAIT' },
-  { slug: 'kelvin-rom',                 title: 'Kelvin R.O.M',               folder: 'kelvin-rom',                 count: 8,  category: 'PORTRAIT' },
-  { slug: 'charity-event-atkulai',      title: 'Charity Event',              folder: 'charity-event-atkulai',      count: 2,  category: 'PORTRAIT' },
-  { slug: 'friends-portrait',           title: 'Portrait',                   folder: 'friends-portrait',           count: 3,  category: 'PORTRAIT' },
-]
+const rowLengths = [1, 2, 1, 3]
 
-function imgPath(folder, n) {
-  return `/gallery/${folder}/${String(n).padStart(2, '0')}.jpg`
+// Groups photos into desktop rows. Every photo keeps its own shape; an upright one never gets a row to itself.
+function toRows(photos) {
+  const rows = []
+  let i = 0
+  while (i < photos.length) {
+    let length = rowLengths[rows.length % rowLengths.length]
+    if (length === 1 && photos[i].height > photos[i].width) length = 2
+    if (photos.length - i - length === 1 && photos.at(-1).height > photos.at(-1).width) length += 1
+    rows.push(photos.slice(i, i + length))
+    i += length
+  }
+  return rows
 }
 
 export default function WeddingStoryPage() {
   const { id } = useParams()
-  const idx = projects.findIndex(p => p.slug === id)
-  const project = projects[idx]
+  const index = stories.findIndex((s) => s.slug === id)
+  const story = stories[index]
 
-  if (!project) {
+  if (!story) {
     return (
-      <div className="bg-surface text-on-surface min-h-screen">
+      <>
         <Navbar />
-        <div className="flex items-center justify-center h-[60vh]">
-          <p className="font-body-lg text-body-lg text-on-surface/40">Project not found.</p>
-        </div>
+        <main className="flex min-h-[80svh] flex-col justify-end px-edge pb-16">
+          <h1 className="text-title">Story not found</h1>
+          <p className="mt-6">
+            <Link to="/gallery" className="link">Back to the gallery</Link>
+          </p>
+        </main>
         <Footer />
-      </div>
+      </>
     )
   }
 
-  const { title, folder, count } = project
-  const images = Array.from({ length: count }, (_, i) => imgPath(folder, i + 1))
-  const next = projects[(idx + 1) % projects.length]
+  const { folder, title, cover, focus } = story
+  const photos = getPhotos(folder)
+    .map((photo, i) => ({ ...photo, number: i + 1 }))
+    .filter((photo) => photo.number !== cover)
+  const next = stories[(index + 1) % stories.length]
 
   return (
-    <div className="bg-surface text-on-surface min-h-screen">
+    <>
       <Navbar />
       <main>
-        {/* Breadcrumb */}
-        <div className="fixed top-[88px] left-0 right-0 z-40 px-margin-x max-w-container-max mx-auto py-3">
-          <nav className="flex items-center gap-2 font-label-sm text-label-sm text-on-surface/40">
-            <Link to="/gallery" className="hover:text-primary transition-colors duration-300 uppercase">
-              Gallery
-            </Link>
-            <span className="material-symbols-outlined text-[14px]">chevron_right</span>
-            <span className="text-on-surface/70 uppercase">{title}</span>
-          </nav>
-        </div>
-
-        {/* Cinematic Hero */}
-        <section className="relative h-[921px] w-full overflow-hidden">
-          <div className="absolute inset-0 bg-black/40 z-10" />
-          <img
-            src={images[0]}
-            alt={title}
-            className="w-full h-full object-cover"
+        <section className="relative h-[100svh] min-h-[560px] overflow-hidden">
+          <Photo
+            key={folder}
+            folder={folder}
+            number={cover}
+            alt=""
+            focus={focus}
+            priority
+            className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 z-20 flex flex-col justify-center items-center text-center px-4">
-            <span className="font-label-sm text-label-sm tracking-[0.3em] uppercase mb-6 opacity-80">
-              {project.category || 'WEDDING'}
-            </span>
-            <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg mb-4 text-white uppercase">
-              {title}
-            </h1>
-          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-night via-night/10 to-night/60" />
+          <h1 className="absolute inset-x-0 bottom-0 max-w-[12ch] px-edge pb-10 text-giant">
+            <Names>{title}</Names>
+          </h1>
         </section>
 
-        <div className="max-w-container-max mx-auto px-margin-x py-stack-lg space-y-stack-lg">
-
-          {/* Large Asymmetric Layout — images 2 & 3 */}
-          {count >= 3 && (
-            <section className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-              <div className="md:col-span-8 image-matte">
-                <img
-                  src={images[1]}
-                  alt={title}
-                  className="w-full h-full object-cover grayscale-[20%]"
-                />
-              </div>
-              <div className="md:col-span-4 flex flex-col justify-end space-y-gutter">
-                <div className="image-matte">
-                  <img
-                    src={images[2]}
-                    alt={title}
-                    className="w-full aspect-square object-cover"
-                  />
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* Full-width Statement — image 4 */}
-          {count >= 4 && (
-            <section className="w-full">
-              <div className="image-matte">
-                <img
-                  src={images[3]}
-                  alt={title}
-                  className="w-full h-[600px] object-cover"
-                />
-              </div>
-            </section>
-          )}
-
-          {/* Remaining images — 3-column grid */}
-          {count >= 5 && (
-            <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
-              {images.slice(4).map((src, i) => (
-                <div key={i} className="image-matte">
-                  <img
-                    src={src}
-                    alt={`${title} ${i + 5}`}
-                    className="w-full aspect-[4/5] object-cover"
+        <div className="flex flex-col gap-2 pt-2 md:gap-4 md:pt-4">
+          {toRows(photos).map((row, r) => (
+            <div
+              key={row[0].number}
+              className={`flex flex-col gap-2 md:flex-row md:gap-4 ${
+                row.length > 1 ? 'md:px-4' : r % 4 === 0 ? 'md:pr-[16vw]' : 'md:pl-[16vw]'
+              }`}
+            >
+              {row.map((photo) => (
+                <div key={photo.number} className="settle overflow-hidden md:basis-0" style={{ flexGrow: photo.width / photo.height }}>
+                  <Photo
+                    folder={folder}
+                    number={photo.number}
+                    alt={`${title}, photo ${photo.number}`}
+                    sizes={row.length > 1 ? '(min-width: 768px) 60vw, 100vw' : '100vw'}
+                    className="h-auto w-full"
                   />
                 </div>
               ))}
-            </section>
-          )}
-
-          {/* Next Story */}
-          <section className="pt-stack-lg border-t border-outline-variant/10">
-            <div className="flex flex-col items-center">
-              <p className="font-label-sm text-label-sm tracking-[0.2em] uppercase text-on-surface/40 mb-8">
-                CONTINUE THE JOURNEY
-              </p>
-              <Link
-                to={`/gallery/${next.slug}`}
-                className="group relative block w-full max-w-4xl overflow-hidden aspect-[21/9]"
-              >
-                <img
-                  src={imgPath(next.folder, 1)}
-                  alt={next.title}
-                  className="w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity duration-700"
-                />
-                <div className="absolute inset-0 flex flex-col justify-center items-center text-white">
-                  <h3 className="font-display-lg text-headline-md md:text-display-lg group-hover:scale-105 transition-transform duration-700 uppercase">
-                    {next.title}
-                  </h3>
-                  <div className="mt-4 flex items-center gap-2 font-label-sm text-label-sm tracking-widest border-b border-white/40 pb-1">
-                    VIEW NEXT STORY
-                    <span className="material-symbols-outlined">arrow_right_alt</span>
-                  </div>
-                </div>
-              </Link>
             </div>
-          </section>
-
+          ))}
         </div>
+
+        <Link to={`/gallery/${next.slug}`} className="group mt-24 block md:mt-40">
+          <span className="block px-edge pb-6 text-title transition-colors duration-300 group-hover:text-joy-bright">
+            Next, <Names>{next.title}</Names>
+          </span>
+          <span className="settle block aspect-[4/5] overflow-hidden md:aspect-video">
+            <Photo folder={next.folder} number={next.cover} alt="" focus={next.focus} className="h-full w-full object-cover" />
+          </span>
+        </Link>
       </main>
       <Footer />
-    </div>
+    </>
   )
 }

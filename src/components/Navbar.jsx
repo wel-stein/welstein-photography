@@ -1,37 +1,44 @@
-import { useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 
 const links = [
-  { label: 'HOME',       to: '/' },
-  { label: 'GALLERY',    to: '/gallery' },
-  { label: 'INVESTMENT', to: '/services' },
-  { label: 'CONTACT',    to: '/contact' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Packages', to: '/services' },
+  { label: 'Contact', to: '/contact' },
 ]
 
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    // Leaving phone width hides the menu, so it must also release the page
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const onResize = () => setOpen(false)
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onResize)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onResize)
+    }
+  }, [open])
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl transition-all ease-in-out duration-500 border-b border-white/5">
-      <div className="flex justify-between items-center w-full px-margin-x py-8 max-w-container-max mx-auto">
-        <NavLink
-          to="/"
-          className="font-label-sm text-label-sm tracking-[0.2em] uppercase text-on-surface"
-        >
-          WELSTEIN PHOTOGRAPHY
-        </NavLink>
+    <header className="absolute inset-x-0 top-0 z-50">
+      <div className="relative z-10 flex items-center justify-between px-edge py-5 md:py-8">
+        <Link to="/" onClick={() => setOpen(false)} className="text-[24px] leading-none tracking-[-0.01em]">
+          Welstein <i>Photography</i>
+        </Link>
 
-        <nav className="hidden md:flex items-center gap-10">
+        <nav className="hidden gap-10 md:flex">
           {links.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
-              end={link.to === '/'}
-              className={({ isActive }) =>
-                isActive
-                  ? 'text-primary border-b border-secondary pb-1 font-label-sm text-label-sm transition-colors duration-500'
-                  : 'text-on-surface/60 hover:text-primary font-label-sm text-label-sm transition-colors duration-500'
-              }
+              className={({ isActive }) => `link ${isActive ? '' : 'decoration-transparent'}`}
             >
               {link.label}
             </NavLink>
@@ -39,33 +46,24 @@ export default function Navbar() {
         </nav>
 
         <button
-          className="md:hidden text-on-surface"
-          onClick={() => setMenuOpen(!menuOpen)}
+          type="button"
+          aria-expanded={open}
+          aria-controls="menu"
+          onClick={() => setOpen(!open)}
+          className="-mr-3 px-3 py-2 leading-none md:hidden"
         >
-          <span className="material-symbols-outlined">
-            {menuOpen ? 'close' : 'menu'}
-          </span>
+          {open ? 'Close' : 'Menu'}
         </button>
       </div>
 
-      {menuOpen && (
-        <div className="md:hidden bg-surface/95 backdrop-blur-xl border-t border-white/5 px-margin-x py-6 flex flex-col gap-6">
+      {open && (
+        <nav id="menu" className="fixed inset-0 flex flex-col justify-end gap-3 bg-joy px-edge pb-12 md:hidden">
           {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === '/'}
-              onClick={() => setMenuOpen(false)}
-              className={({ isActive }) =>
-                isActive
-                  ? 'text-primary border-b border-secondary pb-1 font-label-sm text-label-sm w-fit'
-                  : 'text-on-surface/60 font-label-sm text-label-sm'
-              }
-            >
+            <NavLink key={link.to} to={link.to} onClick={() => setOpen(false)} className="text-giant aria-[current=page]:italic">
               {link.label}
             </NavLink>
           ))}
-        </div>
+        </nav>
       )}
     </header>
   )

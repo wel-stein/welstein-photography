@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  // Touch screens keep a tapped link in its hover colour otherwise
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {
@@ -20,7 +22,8 @@ export default {
         name: ['clamp(1.9rem, 3vw, 2.75rem)', { lineHeight: '1.05', letterSpacing: '-0.015em', fontWeight: '300' }],
       },
       spacing: {
-        edge: 'clamp(1.25rem, 4vw, 4rem)',
+        // Page gutter. Past 1440px it grows, so text stays put while photos still reach the screen edge.
+        edge: 'max(clamp(1.25rem, 4vw, 4rem), (100vw - 1440px) / 2)',
       },
     },
   },
